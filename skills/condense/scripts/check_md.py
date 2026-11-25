@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Compare a Markdown file before and after condensing.
 
-Usage: check_md.py <before.md> <after.md>
+Usage: check_md.py [--essential] <before.md> <after.md>
 
-Exit 1 when a hard invariant is lost: frontmatter, headings, URLs, link
-targets, numbers or the number of fenced blocks.
+Lossless: exit 1 when a hard invariant is lost: frontmatter, headings, URLs,
+link targets, numbers or the number of fenced blocks.
 Removed inline code, HTML comments and changed fence lines are printed for
 review only.
+
+Essential: exit 1 when the frontmatter changed, a URL or a number was added,
+or a relative link or anchor of <after.md> leads nowhere.
+Added inline code is printed for review only.
 """
 
 import difflib
+import os
 import re
 import sys
 
@@ -63,11 +68,72 @@ def invariants(prose):
     }
 
 
-def main(before_path, after_path):
+def slugs(path):
+    """Anchors of a Markdown file, as GitHub and GitLab build them."""
+    with open(path, encoding="utf-8") as f:
+        _, prose, _ = split(f.read())
+    found = {}
+    for line in prose:
+        match = HEADING.match(line)
+        if match:
+            slug = re.sub(r"[^\w\- ]", "", match.group(1).lower()).replace(" ", "-")
+            count = found.get(slug, 0)
+            found[slug] = count + 1
+            yield f"{slug}-{count}" if count else slug
+
+
+def dead_links(prose, path):
+    for target in LINK_TARGET.findall("\n".join(prose)):
+        if re.match(r"[a-z]+:", target):
+            continue
+        name, _, anchor = target.partition("#")
+        file = os.path.join(os.path.dirname(os.path.abspath(path)), name) if name else path
+        if not os.path.exists(file):
+            yield target
+        elif anchor and file.endswith((".md", ".markdown")) and anchor not in slugs(file):
+            yield target
+
+
+def essential(before, after, after_path):
+    fm_before, prose_before, fences_before = split(before)
+    fm_after, prose_after, _ = split(after)
+    failed = False
+
+    if fm_before != fm_after:
+        print("FAIL frontmatter changed")
+        failed = True
+
+    # A fenced block of the original may have become prose: its facts are not new.
+    known = invariants(prose_before + [line for fence in fences_before for line in fence])
+    code = " ".join(INLINE_CODE.findall("\n".join(prose_before)))
+    known["numbers"] |= set(NUMBER.findall(code))
+    now = invariants(prose_after)
+    for name in ("URLs", "numbers"):
+        added = sorted(now[name] - known[name])
+        if added:
+            print(f"FAIL {name} added: {added}")
+            failed = True
+
+    dead = sorted(set(dead_links(prose_after, after_path)))
+    if dead:
+        print(f"FAIL links that lead nowhere: {dead}")
+        failed = True
+
+    for added in sorted(set(INLINE_CODE.findall("\n".join(prose_after))) - set(INLINE_CODE.findall(before))):
+        print(f"REVIEW inline code added: `{added}`")
+    return failed
+
+
+def main(before_path, after_path, only_essential=False):
     with open(before_path, encoding="utf-8") as f:
         before = f.read()
     with open(after_path, encoding="utf-8") as f:
         after = f.read()
+
+    if only_essential:
+        failed = essential(before, after, after_path)
+        print(f"lines {before.count(chr(10))} -> {after.count(chr(10))}, chars {len(before)} -> {len(after)}")
+        return 1 if failed else 0
 
     fm_before, prose_before, fences_before = split(before)
     fm_after, prose_after, fences_after = split(after)
@@ -107,6 +173,7 @@ def main(before_path, after_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    arguments = [a for a in sys.argv[1:] if a != "--essential"]
+    if len(arguments) != 2:
         sys.exit(__doc__)
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    sys.exit(main(*arguments, only_essential=len(arguments) < len(sys.argv) - 1))

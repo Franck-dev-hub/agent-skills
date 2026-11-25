@@ -1,23 +1,29 @@
 ---
 name: condense
-description: "Use when asked to shorten, condense, compress or tighten files or folders without losing information, for agents and humans to read (\"raccourcis ce fichier\", \"compresse ce md\", \"condense\", \"allège\", \"nettoie les commentaires\"). A Markdown file is rewritten whole; any other file has only its comments cleaned. Duplicated or obsolete content is reported as proposed cuts, never applied. Not for writing or reviewing Obsidian notes, use obsidian-note."
+description: "Use when asked to shorten, condense, compress, tighten or cut files or folders to the essentials, for agents and humans to read (\"raccourcis ce fichier\", \"compresse ce md\", \"condense\", \"allège\", \"coupe à l'essentiel\", \"nettoie les commentaires\"). A Markdown doc keeps only what its reader needs, or loses no fact when asked for lossless; any other file has only its comments cleaned. Not for writing or reviewing Obsidian notes, use obsidian-note."
 ---
 
 # Condense
 
 Arguments: one or more file or folder paths.
 A folder is walked recursively.
-Goal: same information, fewer words.
+Goal: the shortest text its reader can act on.
 Readers: agents act on the text, humans must understand it at first read.
-Losing a fact is worse than keeping a redundant one: when unsure, keep it.
 
 ## Mode
 
-| File                                | Mode                                                         |
-|-------------------------------------|--------------------------------------------------------------|
-| `.md`, `.markdown`                  | Prose rewritten; comments in fenced blocks follow code rules |
-| Code, config, templates             | Comments only; code and strings stay byte-identical          |
-| No comment syntax (`.json`, `.txt`) | Skipped, said in the report                                  |
+| File                                                                                                                        | Mode                                                |
+|-----------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| `.md`, `.markdown`                                                                                                          | `essential`                                         |
+| Records and instructions: ADR, changelog, licence, credits, `SKILL.md`, `AGENTS.md`, `CLAUDE.md`, plan of work not finished | `lossless`                                          |
+| Any Markdown when the user or the calling skill says `lossless` ("sans perte", "without losing information")                | `lossless`                                          |
+| Code, config, templates                                                                                                     | Comments only; code and strings stay byte-identical |
+| No comment syntax (`.json`, `.txt`)                                                                                         | Skipped, said in the report                         |
+
+- `essential`: content is cut, not only words. When unsure, cut and report it.
+- `lossless`: losing a fact is worse than keeping a redundant one. When unsure, keep.
+
+A file the user names for `essential` is essential, except a licence or credits text.
 
 ## 1. Before editing
 
@@ -32,13 +38,15 @@ For each file:
 
 1. Copy the original, keeping its path so two `README.md` do not collide:
    `mkdir -p "<tmp-dir>/$(dirname <file>)" && cp <file> "<tmp-dir>/<file>"` (`<tmp-dir>` from `mktemp -d`).
-2. List every information unit: rule, fact, number, version, path, command, name, URL, warning, condition, exception, and any example that is the only one covering its case.
+2. `lossless`: list every information unit: rule, fact, number, version, path, command, name, URL, warning, condition, exception, and any example that is the only one covering its case.
+3. `essential`: name the reader and what they come to do, in one line. The keep test below is answered for that reader.
 
 ## 2. What never changes
 
 - Frontmatter: a SKILL.md `description` is a trigger, Obsidian properties are data.
-- Headings: `#anchor` and `[[File#Section]]` links elsewhere point to them.
-- Code lines in fenced blocks, tables' data, URLs.
+- A heading another file or section links to (`#anchor`, `[[File#Section]]`): grep the repo for it first. `lossless` keeps every heading.
+- `lossless`: code lines in fenced blocks, tables' data, URLs.
+- `essential`: what stays is never reworded into a new fact. A block is kept as it is or cut whole.
 - Machine-read comments: shebang, encoding line, licence header, typed tags (`@var`, `@param`, `@return`, `@throws`, `@phpstan-*`, `@psalm-*`), annotations and attributes, `phpstan-ignore`, `phpcs:`, `eslint-`, `@ts-`, `noqa`, `type: ignore`, `prettier-ignore`, `#region`, `go:build`, `shellcheck`, TOC or markdownlint markers.
 - `TODO` and `FIXME` with a ticket: shorten the text, keep the reference.
 - Commented-out code: not deleted, listed in the report.
@@ -58,7 +66,32 @@ Otherwise describe the behaviour: "the cart total is recomputed" over `CartCalcu
 Drop `path:line`: it rots with the next edit.
 A comment does not name the code next to it.
 
-## 4. Markdown prose
+## 4. Markdown, essential
+
+Keep a line only when both hold:
+
+1. The reader acts on it, or would break something or choose wrong without it.
+2. They cannot get it faster from the code, the data, a command's help or another doc of the repo.
+
+Cut, and do not only shorten:
+
+| Cut                                                                              | Leave instead                            |
+|----------------------------------------------------------------------------------|------------------------------------------|
+| Inventory of what the code or data already lists                                 | The folder that holds it, once           |
+| Example of a shape that real files show                                          | "Read one of its files"                  |
+| How the code works                                                               | The rule or the trap a change can break  |
+| Finished work, history, roadmap items done                                       | Nothing                                  |
+| Same fact twice, in the file or across the given files                           | The copy where a reader looks, or a link |
+| Obsolete text: a file, command or route `git ls-files` or a grep no longer finds | Nothing                                  |
+| Justification of an obvious choice                                               | Nothing                                  |
+| A section left with one line                                                     | The line in its neighbour                |
+
+Always keep: a trap, a decision that is not obvious and its why, an order that matters, a limit set from outside, the commands to start, test and ship.
+
+A file that keeps more than half its lines gets a second pass: ask of each section what breaks if it goes.
+Then apply section 5 to what is left.
+
+## 5. Markdown prose, both modes
 
 Cut:
 
@@ -82,7 +115,7 @@ Rewrites keep the exact meaning of:
 | Scope     | `all`, `each`, `some`, `at least`                   |
 | Merge     | Two rules joined into one must keep both conditions |
 
-## 5. Comments
+## 6. Comments
 
 Applies to code files and to fenced blocks in Markdown.
 The comment rule of the project's `AGENTS.md` or `CLAUDE.md` wins over this section.
@@ -94,30 +127,28 @@ The comment rule of the project's `AGENTS.md` or `CLAUDE.md` wins over this sect
 - A tag-less one-line docblock in PHP or JS becomes `//`; keep `/** */` when it carries a tag.
 - Several files: the same why in two files stays where someone would make the mistake.
 
-## 6. Proposed cuts
+## 7. Proposed cuts, lossless only
 
-Most of a long doc's fat is not wording but content that no longer earns its place.
-These cuts may drop a fact, so they are listed in the report and never applied.
+Content that no longer earns its place, listed in the report and never applied:
 
-- Duplicate across files: the same fact explained in two of the given files.
-  Name the file that keeps it, where a reader would look, and the copy to replace with a link.
+- Duplicate across files: name the file that keeps it and the copy to replace with a link.
 - Obsolete text: names a file, function, route or command that no longer exists (check with
-  `git ls-files` or a grep), step-by-step recipes and inventories of finished work, a temporary note
-  ("until X is fixed") whose condition is met.
-- An oversized file whose job is done, such as a project skill or plan kept after its work landed:
-  propose keeping the sections still used and removing the rest.
+  `git ls-files` or a grep), recipes and inventories of finished work, a temporary note whose condition is met.
+- An oversized file whose job is done, such as a project skill or plan kept after its work landed.
 
 Each item gives `path:line`, the reason and the proposed cut.
 
-## 7. Verify
+## 8. Verify
 
 Markdown, from the directory the paths are relative to:
 
 ```bash
-python3 <skill-dir>/scripts/check_md.py <tmp-dir>/<file> <file>
+python3 <skill-dir>/scripts/check_md.py <tmp-dir>/<file> <file>               # lossless
+python3 <skill-dir>/scripts/check_md.py --essential <tmp-dir>/<file> <file>   # essential
 ```
 
-- `FAIL`: restore the lost item, rerun until it passes.
+- `FAIL` in `lossless`: restore the lost item, rerun until it passes.
+- `FAIL` in `essential`: a fact was invented, or a link or anchor leads nowhere. Fix it, rerun until it passes.
 - `REVIEW`: confirm each removed fence line is a comment, each HTML comment and inline code was meant to go.
 
 Code files:
@@ -125,16 +156,20 @@ Code files:
 - Every hunk of `diff -u <tmp-dir>/<file> <file>` touches comments only.
 - Run the syntax check when the language has one: `php -l`, `node --check`, `python3 -m py_compile`, `bash -n`.
 
-Then check each information unit from step 1 against the new file.
+`lossless`: then check each information unit from step 1 against the new file.
+`essential`: then check that every command and path left in the file exists, and grep the repo for links to a heading that went.
 
-## 8. Report
+## 9. Report
 
 ```
-| File | Lines      | Chars      | Check             |
-|------|------------|------------|-------------------|
-| <f>  | <n> -> <n> | <n> -> <n> | ok or format only |
+| File | Mode | Lines      | Chars      | Check             |
+|------|------|------------|------------|-------------------|
+| <f>  | <m>  | <n> -> <n> | <n> -> <n> | ok or format only |
 
-### Removed content
+### Cut sections (essential)
+- <file>, "<heading or subject>": <reason>
+
+### Removed content (lossless)
 - <file>:<line before> "<sentence or comment>": <reason>
 
 ### Replaced references
@@ -144,11 +179,12 @@ Then check each information unit from step 1 against the new file.
 - <file>:<line> commented-out code
 - <file>:<line> contradicts the code: <what differs>
 
-### Proposed cuts, not applied
+### Proposed cuts, not applied (lossless)
 - <file>:<line> duplicate of <other>:<line>: keep it in <file>, link from here
 - <file>:<line> obsolete: <reason>, cut <what>
 ```
 
+Cut sections are one line per section or subject, never per sentence. Give the `<tmp-dir>` that holds the originals.
 Removed content lists every cut that dropped meaning, not wording.
 Empty list: say "no content removed, wording only".
 `format only`: the file's only change is layout (one sentence per line, list or table split), so it
