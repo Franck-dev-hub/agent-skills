@@ -104,8 +104,7 @@ Ask nothing about a spec or a review, in the chat or in the next-step box: the u
       When the answer is for the next agent, not the assigned one, write a `/note` and move the card yourself.
 3. **Agent findings**: read the agent comments since the last follow.
    The time of the last follow per project is in `~/.local/state/multica-follow.json`, created on the first run and updated at the end of each follow.
-   List what they report out of scope.
-   On the user's yes, create one issue per finding, in `backlog`.
+   Sort each finding they report out of scope with [Findings](#findings), and apply the user's yes.
 4. **Spec to validate**: check the spec against the profile's spec format and against the code it cites.
    Present its key decisions (`K1`, `K2`…), each with your recommendation, and check that no structuring choice hides in the other sections: architecture, behaviour the user sees, data, production.
    Every decision marked to validate must have its key decision: add the missing one before presenting.
@@ -114,6 +113,7 @@ Ask nothing about a spec or a review, in the chat or in the next-step box: the u
    The user validates by moving the card to `ready`; an answer in the chat becomes a decision in the description, and the card moves only on the user's request.
 5. **Review**: present the issue in the review folder in the format of `references/review.md`.
    Before calling a removed line a fix, read its origin (`git blame` on the work branch, then the commit and its ticket): a line that looks wrong may be a client request.
+   Its findings go through [Findings](#findings): one tied to the issue sends it back to Code instead of a validation.
 6. **Human tasks**: list the `human task` issues with no open blocker.
    They are due now: say what each one releases.
 7. **Tracker status**: propose the moves of [Tracker status](#tracker-status) that the board now calls for.
@@ -132,6 +132,17 @@ Ask nothing about a spec or a review, in the chat or in the next-step box: the u
 3. Write each description in the user's merge request format, in a scratch file.
 4. Show the command that pushes and opens the merge request in one go, with the reviewer from the profile, and run it only on the user's yes.
 5. With the command, show the tracker moves the delivery starts: each ticket whose issues are all in it, to In review.
+
+## Findings
+
+A bug or gap an agent reports outside its criteria goes one of two ways, proposed to the user with everything already written:
+
+| The finding | Proposal | On the user's yes |
+|---|---|---|
+| Tied to the issue: same path or same code as its criteria, and its fix changes neither the issue's level nor the screens it touches | A decision and a criterion to add to the spec, worded in full | Write them in the description, with its base revision, then a `/note` and the card back to `ready`: Code fixes it and every check runs again |
+| Unrelated, or tied but it would raise the level or reach another screen | The new issue's description in full: tracker reference, aim, finding, reproduction, expected proofs, out of scope | Create it in `backlog`, where the validation script sends it to Spec |
+
+A finding the user leaves aside is listed once and not proposed again.
 
 ## Tracker status
 

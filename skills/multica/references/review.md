@@ -32,4 +32,5 @@ End the review there: no question in the chat, since the card move is the answer
 
 ### Found on the way
 
-One line each, with the URL to check: the out-of-scope findings of the agents, to turn into issues on the user's yes.
+Each finding of the agents, with the URL to check, sorted by the skill's Findings rule: tied to the issue, the decision and criterion to add; unrelated, the new issue's description in full.
+One tied to the issue replaces the validation: the user's yes sends the issue back to Code.
