@@ -143,8 +143,8 @@ Each item gives `path:line`, the reason and the proposed cut.
 Markdown, from the directory the paths are relative to:
 
 ```bash
-python3 <skill-dir>/scripts/check_md.py <tmp-dir>/<file> <file>               # lossless
-python3 <skill-dir>/scripts/check_md.py --essential <tmp-dir>/<file> <file>   # essential
+php <skill-dir>/scripts/check_md.php <tmp-dir>/<file> <file>               # lossless
+php <skill-dir>/scripts/check_md.php --essential <tmp-dir>/<file> <file>   # essential
 ```
 
 - `FAIL` in `lossless`: restore the lost item, rerun until it passes.

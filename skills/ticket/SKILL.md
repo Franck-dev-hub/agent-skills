@@ -81,7 +81,7 @@ The roadmap hook reads the `Current step` row: keep its key in English and its v
 The metrics hook reads the `Level` row: keep its key and value in English (*Levels*).
 
 The plan's table of contents sits between the header table and the first `##` section, inside two `<!-- TOC -->` markers: a click in PhpStorm jumps to a section.
-Once the plan has a `##` section, run `python3 <skill-dir>/scripts/plan_toc.py <plan path>` after each heading added, renamed or removed; its first run places the table, and before any `##` it fails.
+Once the plan has a `##` section, run `php <skill-dir>/scripts/plan_toc.php <plan path>` after each heading added, renamed or removed; its first run places the table, and before any `##` it fails.
 Headings added in a batch need one run, at the end of the step.
 The table's `*` bullets are a wanted exception to `-` bullets: PhpStorm turns `-` into `*`.
 Take each value from the local profile, the **Ticket workflow** section of `AGENTS.md`, then `CLAUDE.md`, the `Makefile` or the project's config files; ask only for what is still missing, once, and write it in the header.
