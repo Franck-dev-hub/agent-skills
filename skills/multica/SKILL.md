@@ -66,7 +66,9 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    Below it, the tracker moves the plan starts: each ticket still Ready, or earlier, to In progress.
    The user's yes approves them too.
 
-5. Create each issue (`references/cli.md`, Create) with a description holding:
+5. Create each issue (`references/cli.md`, Create).
+   Its title opens on its milestone: a milestone of the plan keeps its own id (`M5 Sylius 1.14`), an issue added to a milestone takes its next number (`M0.21` after `M0.20`), never a letter.
+   Its description holds:
    - the tracker reference on its first line, in the profile's format.
    - the request in two sentences.
    - no first name or person's name anywhere in it: a role instead (the client, the team).
@@ -140,7 +142,7 @@ A bug or gap an agent reports outside its criteria goes one of two ways, propose
 | The finding | Proposal | On the user's yes |
 |---|---|---|
 | Tied to the issue: same path or same code as its criteria, and its fix changes neither the issue's level nor the screens it touches | A decision and a criterion to add to the spec, worded in full | Write them in the description, with its base revision, then a `/note` and the card back to `ready`: Code fixes it and every check runs again |
-| Unrelated, or tied but it would raise the level or reach another screen | The new issue's description in full: tracker reference, aim, finding, reproduction, expected proofs, out of scope | Create it in `backlog`, where the validation script sends it to Spec |
+| Unrelated, or tied but it would raise the level or reach another screen | The new issue's description in full: tracker reference, aim, finding, reproduction, expected proofs, out of scope | Create it in `backlog`, titled by the milestone rule of [Plan](#plan), where the validation script sends it to Spec |
 
 A finding the user leaves aside is listed once and not proposed again.
 
