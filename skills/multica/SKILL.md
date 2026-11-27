@@ -24,7 +24,7 @@ Read `~/.claude/multica.local.md` first: its first profile whose `Remote:` patte
 Without a matching profile, ask for the missing values once, in one message, and write the profile on the user's yes.
 The tracker's statuses (Ready, In progress, In review, Done) come from the status map of the `ticket` skill's profile, `~/.claude/ticket.local.md`, row of this repo; missing: ask once and add the row there.
 
-The profile names the Multica project, the status key of each role (`spec`, `spec to validate`, `ready`, `review`, `validated`, `done`, `human task`), the agents' spec format, the review folder and its work branch, the validation and usage scripts, the plan folder, the tracker, the commit reference format, the merge request target and reviewer.
+The profile names the Multica project, the status key of each role (`spec`, `spec to validate`, `ready`, `review`, `validated`, `done`, `human task`), the agents' spec format, the review folder and its work branch, the validation, usage and watch scripts, the plan folder, the tracker, the commit reference format, the merge request target and reviewer.
 
 ## Rules
 
@@ -79,7 +79,7 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    - An issue whose spec needs an agent to reproduce something: status `backlog`, in plan order.
      The validation script sends every unblocked `backlog` issue to `spec`, one at a time, in board order.
    - A wait for a decision or a delivery is an issue too: status `backlog`, assigned to the user, blocking the issues that wait.
-     The validation script moves it to `human task` once its own blockers are done, which notifies the user.
+     The validation script moves it to `human task` once its own blockers are done, and the watch reports it.
      Moving it to `done` releases the issues that wait.
      Its description lists the steps, with their links, and what to bring back to this skill.
 7. Add a Multica section to the ticket's `plan.md`, in the plan folder rule of `franck-dev-skills:ticket`: the issue keys, their order and their blockers.
@@ -87,7 +87,7 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
 ## Follow
 
 1. Show the board by column (`references/cli.md`, Board): key, title, column, blocked by.
-2. **Blocked issues**, first: the desktop toast of the validation script opens a session on this mode when an issue turns blocked.
+2. **Blocked issues**, first.
    For each one:
    1. Read the agent's last comment, the spec, and the last run's messages when the comment does not say what failed (`references/cli.md`, Change).
       A refusal by the validation script is its `/note`.
@@ -114,6 +114,10 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    They are due now: say what each one releases.
 7. **Tracker status**: propose the moves of [Tracker status](#tracker-status) that the board now calls for.
 8. **Cost**: run the usage script and flag an issue above the profile's threshold, or with more than two code runs.
+9. **Watch**: run the profile's watch script in the background (`run_in_background`), unless this session already runs one.
+   It exits when an issue starts waiting for the user (blocked, spec to validate, review, human task) and prints those issues: that wakes this session.
+   Then run the steps above for those issues only, and run the watch again.
+   It is the only alert: a board followed from no open session warns no one.
 
 ## Deliver
 
