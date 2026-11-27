@@ -86,6 +86,10 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
 
 ## Follow
 
+Write in the user's language.
+Each issue gets its own section, opened by a `---` line and a heading `<key>: <title>`, so the user sees which issue each part is about.
+Ask nothing about a spec or a review, in the chat or in the next-step box: the user answers by moving the card, and writes in the chat only to change something.
+
 1. Show the board by column (`references/cli.md`, Board): key, title, column, blocked by.
 2. **Blocked issues**, first.
    For each one:
@@ -107,7 +111,7 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    Every decision marked to validate must have its key decision: add the missing one before presenting.
    Settle the rest yourself and say so in one line.
    Once the card is in `ready`, the validation script renames the open marks to validated.
-   Write the user's answers as decisions in the description, then move it to `ready` only on the user's request.
+   The user validates by moving the card to `ready`; an answer in the chat becomes a decision in the description, and the card moves only on the user's request.
 5. **Review**: present the issue in the review folder in the format of `references/review.md`.
    Before calling a removed line a fix, read its origin (`git blame` on the work branch, then the commit and its ticket): a line that looks wrong may be a client request.
 6. **Human tasks**: list the `human task` issues with no open blocker.
