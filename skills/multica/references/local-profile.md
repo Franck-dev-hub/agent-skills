@@ -23,8 +23,8 @@ Review folder: `/path/to/shop.feature-<ticket-id>-<slug>`.
 Work branch: `feature/<ticket-id>-<slug>`.
 Sync marker: `/tmp/shop-sync.head`.
 Validation timer: `multica-validate.timer`.
-Usage script: `php /path/to/tooling/tools/conso.php <project-id>`.
-Watch script: `php /path/to/tooling/tools/watch.php <project slug>`.
+Usage script: `castor --castor-file /path/to/tooling/castor.php multica:usage <project-id>`.
+Watch script: `castor --castor-file /path/to/tooling/castor.php multica:watch <project slug>`.
 
 ## Delivery
 
