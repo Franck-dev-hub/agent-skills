@@ -22,6 +22,7 @@ This skill does what agents cannot do well alone: plan with the user, answer wha
 
 Read `~/.claude/multica.local.md` first: its first profile whose `Remote:` pattern matches `origin` gives the values below (format: `references/local-profile.md`).
 Without a matching profile, ask for the missing values once, in one message, and write the profile on the user's yes.
+The tracker's statuses (Ready, In progress, In review, Done) come from the status map of the `ticket` skill's profile, `~/.claude/ticket.local.md`, row of this repo; missing: ask once and add the row there.
 
 The profile names the Multica project, the status key of each role (`spec`, `spec to validate`, `ready`, `review`, `validated`, `done`, `human task`), the agents' spec format, the review folder and its work branch, the validation and usage scripts, the plan folder, the tracker, the commit reference format, the merge request target and reviewer.
 
@@ -30,7 +31,7 @@ The profile names the Multica project, the status key of each role (`spec`, `spe
 - Never commit, push or open a merge request outside [Deliver](#deliver), and there only on the user's explicit yes.
   The validation script commits when the user moves a card to `validated`: that move is the user's approval.
   Never move a card to `validated` yourself, even on an ok in the chat.
-- Never write to the tracker except the exact field the user names, never a comment.
+- The tracker changes only by the status moves of [Tracker status](#tracker-status), each shown as the exact change and applied on the user's yes: never a comment, never a rewrite.
 - No SSH, no access to a shared environment.
 - Before moving a card, read its history (`multica issue timeline <key>`): the user may have moved it already.
   Moving a card that an agent is working on starts a second agent on it.
@@ -61,6 +62,9 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
 
    | # | Issue | Tracker | Level | Criteria | Waits for |
    |---|---|---|---|---|---|
+
+   Below it, the tracker moves the plan starts: each ticket still Ready, or earlier, to In progress.
+   The user's yes approves them too.
 
 5. Create each issue (`references/cli.md`, Create) with a description holding:
    - the tracker reference on its first line, in the profile's format.
@@ -108,7 +112,8 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    Before calling a removed line a fix, read its origin (`git blame` on the work branch, then the commit and its ticket): a line that looks wrong may be a client request.
 6. **Human tasks**: list the `human task` issues with no open blocker.
    They are due now: say what each one releases.
-7. **Cost**: run the usage script and flag an issue above the profile's threshold, or with more than two code runs.
+7. **Tracker status**: propose the moves of [Tracker status](#tracker-status) that the board now calls for.
+8. **Cost**: run the usage script and flag an issue above the profile's threshold, or with more than two code runs.
 
 ## Deliver
 
@@ -117,4 +122,18 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
 2. Ask: one merge request per issue or one for all, and the target branch (default from the profile).
 3. Write each description in the user's merge request format, in a scratch file.
 4. Show the command that pushes and opens the merge request in one go, with the reviewer from the profile, and run it only on the user's yes.
-5. Show the tracker field change the delivery calls for, and apply it only if the user names that field.
+5. With the command, show the tracker moves the delivery starts: each ticket whose issues are all in it, to In review.
+
+## Tracker status
+
+An issue names its tracker ticket on its first line, and one ticket may have several issues.
+A ticket moves forward only, to the status its least advanced issue calls for:
+
+| Its issues | Ticket status |
+|---|---|
+| At least one past `backlog` | In progress |
+| All delivered: merge request open | In review |
+| All merge requests merged (`glab mr view`, `gh pr view`) | Done |
+
+Show each move as `<ticket>: <current> → <new>`, then apply the approved ones with the tracker commands of the `ticket` skill (`references/trackers.md`, `gitlab.md`, `github.md`).
+A ticket already at or past its status is left alone.
