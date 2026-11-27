@@ -77,7 +77,7 @@ A failure that blocks the mode stops it, with the command that fixes it for the 
    - A spec made here: status `ready`, each issue blocked by the one before it, and the first blocked by every issue whose status lies between `ready` and `validated` in the project's workflow (`references/cli.md`, Workflow).
      The Spec agent is skipped: the user validated the spec here.
    - An issue whose spec needs an agent to reproduce something: status `backlog`, in plan order.
-     The validation script sends every unblocked `backlog` issue to `spec`, one at a time, in board order.
+     The validation script sends every unblocked `backlog` issue to `spec` at once, and each stops in `spec to validate`.
    - A wait for a decision or a delivery is an issue too: status `backlog`, assigned to the user, blocking the issues that wait.
      The validation script moves it to `human task` once its own blockers are done, and the watch reports it.
      Moving it to `done` releases the issues that wait.
