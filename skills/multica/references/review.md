@@ -22,11 +22,13 @@ One line each: limits the agents stated, what was tested beyond the criteria.
 | File | Before | After | Problem solved | Trap avoided |
 |---|---|---|---|---|
 
-One table per commit of the series the agents proposed.
+One table per commit of the series the agents proposed, every commit in this one review.
 
 **To validate**: the diff is in the review folder, the screenshots are on the issue.
-Ok: move the card to `validated`.
+Ok for the whole series: the user moves the card to `validated` themselves, which makes every commit above.
 A change: a comment on the issue, and the card back to `ready`.
+
+End the review there: no question in the chat, since the card move is the answer.
 
 ### Found on the way
 

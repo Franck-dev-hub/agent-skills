@@ -29,6 +29,7 @@ The profile names the Multica project, the status key of each role (`spec`, `spe
 
 - Never commit, push or open a merge request outside [Deliver](#deliver), and there only on the user's explicit yes.
   The validation script commits when the user moves a card to `validated`: that move is the user's approval.
+  Never move a card to `validated` yourself, even on an ok in the chat.
 - Never write to the tracker except the exact field the user names, never a comment.
 - No SSH, no access to a shared environment.
 - Before moving a card, read its history (`multica issue timeline <key>`): the user may have moved it already.
