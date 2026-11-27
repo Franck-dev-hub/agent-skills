@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Writes or refreshes the table of contents of a plan.md, between two <!-- TOC --> markers.
+// Writes a plan.md's table of contents in PhpStorm's layout, so either tool can refresh it.
 
 const MARKER = '<!-- TOC -->';
 
@@ -44,7 +44,7 @@ function build(array $lines): array
         }
 
         $label = str_replace(['[', ']'], ['\\[', '\\]'], $title);
-        $toc[] = str_repeat('  ', $level - 1) . '* [' . $label . '](#' . $anchor . ')';
+        $toc[] = str_repeat('    ', $level - 1) . '* [' . $label . '](#' . $anchor . ')';
     }
 
     return [MARKER, ...$toc, MARKER];
