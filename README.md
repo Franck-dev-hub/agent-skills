@@ -17,6 +17,7 @@ Agent marketplace hosting personal skills.
 | `dev-spec`        | Turn a bug or feature request into a technical spec                                           |
 | `domain-modeling` | Build the domain glossary and ADRs; copied from mattpocock-skills                             |
 | `grilling`        | Interview the user until a plan reaches a shared understanding; copied from mattpocock-skills |
+| `multica`         | Plan tickets as Multica issues, follow the board, open the merge requests of validated issues |
 | `obsidian-note`   | Write or review Obsidian notes following vault conventions                                    |
 | `skill-reviewer`  | Review a skill against the Agent Skills spec and authoring practices                          |
 | `ticket`          | Drive a ticket from branch to merged PR or MR, or resume it                                   |
