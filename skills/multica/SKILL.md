@@ -119,8 +119,9 @@ Ask nothing about a spec or a review, in the chat or in the next-step box: the u
 7. **Tracker status**: propose the moves of [Tracker status](#tracker-status) that the board now calls for.
 8. **Cost**: run the usage script and flag an issue above the profile's threshold, or with more than two code runs.
 9. **Watch**: run the profile's watch script in the background (`run_in_background`), unless this session already runs one.
+   After a full follow, add `--from-now`: what this pass covered is not reported again.
    It exits when an issue starts waiting for the user (blocked, spec to validate, review, human task) and prints those issues: that wakes this session.
-   Then run the steps above for those issues only, and run the watch again.
+   Then run the steps above for those issues only, and run the watch again without `--from-now`: it compares with its last wake, so an issue that arrived in between wakes the session at once.
    It is the only alert: a board followed from no open session warns no one.
 
 ## Deliver
