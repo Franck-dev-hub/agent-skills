@@ -110,6 +110,7 @@ Ask nothing about a spec or a review, in the chat or in the next-step box: the u
 4. **Spec to validate**: check the spec against the profile's spec format and against the code it cites.
    Present its key decisions (`K1`, `K2`…), each with your recommendation, and check that no structuring choice hides in the other sections: architecture, behaviour the user sees, data, production.
    Every decision marked to validate must have its key decision: add the missing one before presenting.
+   Check the dependencies against the board: a ticket whose code this one uses (class, route, column, configuration) needs its `Dépend de` line and K, and a declared one must really be used.
    Settle the rest yourself and say so in one line.
    Once the card is in `ready`, the validation script renames the open marks to validated.
    The user validates by moving the card to `ready`; an answer in the chat becomes a decision in the description, and the card moves only on the user's request.
