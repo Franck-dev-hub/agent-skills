@@ -18,6 +18,7 @@ Status map: Ready = `À faire`, In progress = `En cours`, In review = `En recett
 Tracker per repo: `acme/shop` = redmine, `acme/blog` = gitlab.
 Status map per repo: `acme/shop` = Ready `1`, In progress `2`, In review `3`, Done `5`.
 Also read `.project.ini` for the base branch and the test command.
+Buckets: tens.
 
 ## Standards
 

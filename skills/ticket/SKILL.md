@@ -31,7 +31,7 @@ Without write access, it goes in a **To report in the ticket** block for the use
 Every ticket gets a folder, `<plan folder>/<buckets>/<ticket-id>-<slug>/`, the slug being the branch's, holding `plan.md`.
 A visual ticket, one that changes what a page shows, adds `before/` and `after/`.
 
-The buckets come from the id alone, so a folder never moves: one `<start>-<end>` folder per power of ten, from the id's own magnitude down to 100; an id under 100 goes in `0-99`; a prefixed id (`NOR-31`) takes the number after its prefix, as `local-7` does; an id with no number goes in `other`.
+The buckets come from the id alone, so a folder never moves: one `<start>-<end>` folder per power of ten, from the id's own magnitude down to 100; an id under 100 goes in `0-99`; a profile's `Buckets: tens` uses thousands, hundreds and tens instead, one more level only from 10000 (`0-999/0-99/0-9/`, `0-999/100-199/190-199/`, `1000-1999/1100-1199/1110-1119/`), to match an export that splits by tens; a prefixed id (`NOR-31`) takes the number after its prefix, as `local-7` does; an id with no number goes in `other`.
 
 | Id | Folder |
 |---|---|
