@@ -104,6 +104,12 @@ Rewrite:
 - Active voice, direct sentences, the verb first in instructions.
 - A paragraph listing items becomes a list or a table.
 - Keep the file's language.
+- One term per thing: no synonym for a name the text already uses.
+- A pronoun only when what it stands for is obvious; otherwise repeat the noun.
+- No invented abbreviation (`cfg`, `impl`): it costs the same tokens and reads slower.
+  Standard acronyms (API, DB) stay.
+- No arrow in place of a verb in prose.
+- A compressed form that is not shorter than the plain sentence stays plain.
 
 Rewrites keep the exact meaning of:
 
